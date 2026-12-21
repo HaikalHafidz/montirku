@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MONTIRKU – Kalkulator Mekanik Motor</title>
+<meta name="claude:search" content="Aplikasi web mobile kalkulator untuk anak motor dan bengkel: rasio kompresi, CC, roller CVT, gear ratio, top speed, konsumsi BBM, dan bore up. Ada pilihan data motor standar dan riwayat hitungan. Tampilan gelap industrial oranye ala bengkel.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0e0d;--fg:#f3efe6;--mut:#9a968b;--card:#1a1918;--line:#2e2c29;--ac:#ff5a1f;--acfg:#111;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#efebe0;--fg:#161512;--mut:#6c675b;--card:#fffdf7;--line:#d6d0bf}}
+:root[data-theme="light"]{--bg:#efebe0;--fg:#161512;--mut:#6c675b;--card:#fffdf7;--line:#d6d0bf}
+:root[data-theme="dark"]{--bg:#0e0e0d;--fg:#f3efe6;--mut:#9a968b;--card:#1a1918;--line:#2e2c29}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:"Space Grotesk",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+#app{max-width:430px;margin:0 auto;min-height:100vh;padding:0 18px 96px;position:relative}
+.stripe{height:14px;margin:0 -18px;background:repeating-linear-gradient(-45deg,var(--ac) 0 14px,var(--acfg) 14px 28px)}
+.brand{display:flex;justify-content:space-between;align-items:baseline;padding:18px 0 4px}
+.brand b{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:20px;letter-spacing:.04em}
+.brand span{color:var(--mut);font-size:13px}
+h1{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:54px;line-height:.95;margin:18px 0 10px;letter-spacing:.005em}
+h1 em{font-style:normal;color:var(--ac)}
+.lead{color:var(--mut);font-size:15px;line-height:1.5;margin:0 0 22px;max-width:34ch}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px 14px 16px;text-align:left;color:var(--fg);font:inherit;cursor:pointer;min-height:132px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s,border-color .15s}
+.tile:active{transform:scale(.97);border-color:var(--ac)}
+.tile:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,.nav button:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.tile .n{font-family:Anton,Impact,sans-serif;font-size:46px;line-height:1;color:transparent;-webkit-text-stroke:1.5px var(--ac)}
+.tile h3{margin:0;font-size:17px;font-weight:700}
+.tile p{margin:3px 0 0;color:var(--mut);font-size:12.5px;line-height:1.35}
+.tile.wide{grid-column:span 2;min-height:100px}
+.back{background:none;border:0;color:var(--mut);font:inherit;font-size:14px;padding:16px 0 0;cursor:pointer}
+.ct{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:52px;line-height:.95;margin:10px 0 6px}
+.cd{color:var(--mut);font-size:14px;margin:0 0 20px;line-height:1.45}
+label{display:block;font-size:13.5px;color:var(--mut);margin:0 0 6px}
+.f{margin-bottom:14px}
+.in{display:flex;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.in input,.in select,select.solo{flex:1;width:100%;background:transparent;border:0;color:var(--fg);font:inherit;font-size:20px;font-weight:500;padding:13px 14px;min-width:0}
+select.solo{background:var(--card);border:1px solid var(--line);border-radius:6px;font-size:17px}
+.in select option,select.solo option{background:var(--card);color:var(--fg)}
+.in i{font-style:normal;color:var(--mut);padding-right:14px;font-size:14px}
+.r2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;background:var(--ac);color:var(--acfg);border:0;border-radius:6px;font-family:Anton,Impact,sans-serif;font-size:24px;letter-spacing:.06em;padding:15px;margin-top:6px;cursor:pointer}
+.btn:active{transform:scale(.98)}
+.res{margin-top:22px;border:2px solid var(--ac);border-radius:6px;padding:18px;animation:pop .35s ease-out}
+@keyframes pop{from{transform:translateY(10px);opacity:0}to{transform:none;opacity:1}}
+.res .big{font-family:Anton,Impact,sans-serif;font-size:76px;line-height:1;color:var(--ac)}
+.res .big small{font-size:24px;color:var(--fg);margin-left:6px}
+.row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
+.row span:first-child{color:var(--mut)}
+.row span:last-child{text-align:right;font-weight:700}
+.note{margin:12px 0 0;font-size:14px;line-height:1.5;background:var(--ac);color:var(--acfg);padding:10px 12px;border-radius:4px;font-weight:700}
+.tip{margin:12px 0 0;color:var(--mut);font-size:12.5px;line-height:1.5}
+.h{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px 14px;margin-bottom:8px}
+.h b{display:block;font-size:15px}.h span{color:var(--mut);font-size:12.5px}.h div{font-size:17px;margin:4px 0 2px;color:var(--ac);font-weight:700}
+.empty{color:var(--mut);padding:30px 0;line-height:1.5}
+.ghost{background:none;border:1px solid var(--line);color:var(--fg);font:inherit;padding:9px 14px;border-radius:6px;cursor:pointer;margin-top:6px}
+.nav{position:fixed;left:0;right:0;bottom:0;padding:10px 18px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line);z-index:5}
+.nav div{max-width:430px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nav button{background:var(--card);border:1px solid var(--line);color:var(--mut);font:inherit;font-weight:700;padding:12px;border-radius:6px;cursor:pointer}
+.nav button.on{background:var(--ac);color:var(--acfg);border-color:var(--ac)}
+#stage{position:relative;height:310px;margin:8px -18px 0;overflow:hidden;background:radial-gradient(ellipse at 50% 85%,rgba(255,90,31,.18),transparent 65%)}
+#stage canvas{width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+#hint{position:absolute;left:18px;bottom:10px;font-size:12.5px;color:var(--mut);pointer-events:none}
+.hs{position:absolute;transform:translate(-50%,-50%);background:var(--ac);color:var(--acfg);border:0;border-radius:99px;font:700 12px "Space Grotesk",sans-serif;padding:6px 11px;cursor:pointer;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,90,31,.6)}70%,100%{box-shadow:0 0 0 10px rgba(255,90,31,0)}}
+#pick:empty{display:none}
+.pk{border:1px solid var(--ac);border-radius:6px;padding:12px;margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;animation:pop .3s ease-out}
+.pk span{width:100%;font-weight:700;font-size:14px}
+.chip{background:var(--ac);color:var(--acfg);border:0;border-radius:6px;font:700 15px "Space Grotesk",sans-serif;padding:11px 16px;cursor:pointer}
+.chip:focus-visible,.hs:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="nav"><div><button id="nh">Kalkulator</button><button id="nr">Riwayat</button></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const M={"Vario 125 LED":[52.4,57.9,11],"Vario 160":[60,55.5,12],"Beat FI":[50,55.1,10],"NMAX 155":[58,58.7,11.6],"Aerox 155":[58,58.7,11.6],"MX King 150":[57,58.7,10.2]};
+const vs=(b,s)=>Math.PI*(b/2)**2*s/1000;
+const fx=(n,d=1)=>isFinite(n)?n.toLocaleString("id-ID",{minimumFractionDigits:d,maximumFractionDigits:d}):"–";
+const rp=n=>"Rp "+Math.round(n).toLocaleString("id-ID");
+const bensin=c=>c<10?"Pertalite (RON 90)":c<11.2?"Pertamax (RON 92)":c<12.5?"Pertamax Turbo (RON 98)":"Pertamax Turbo atau racing fuel";
+const BS=[["bore","Diameter piston (bore)","mm",52.4],["stroke","Langkah piston (stroke)","mm",57.9],["head","Volume ruang bakar","cc",12.5]];
+const C=[
+{id:"kompresi",name:"Kompresi",d:"Rasio kompresi dan bensin yang cocok",motor:1,f:[...BS,["tebal","Papas head (minus) atau tambah paking (plus)","mm",0]],
+ calc(v){const a=Math.PI*(v.bore/2)**2/1000,vc=v.head+a*v.tebal,s=vs(v.bore,v.stroke),cr=(s+vc)/vc;
+  return{big:fx(cr)+" : 1",rows:[["Volume silinder",fx(s)+" cc"],["Ruang bakar akhir",fx(vc,2)+" cc"],["Bensin",bensin(cr)]],note:cr>=12.5?"Kompresi tinggi. Wajib Pertamax Turbo atau lebih, cek juga pengapian.":cr<9?"Kompresi rendah. Tenaga mesin kurang optimal.":null,tip:"Papas head 0,5 mm di Vario 125 menaikkan kompresi sekitar 1 angka.",sum:fx(cr)+" : 1"}}},
+{id:"cc",name:"CC Mesin",d:"Hitung kapasitas dari bore dan stroke",f:[BS[0],BS[1]],
+ calc(v){const s=vs(v.bore,v.stroke);return{big:fx(s)+" cc",rows:[["Bore x stroke",v.bore+" x "+v.stroke+" mm"],["Pembulatan",Math.round(s)+" cc"],["Rasio bore : stroke",fx(v.bore/v.stroke,2)]],tip:v.bore/v.stroke>1?"Bore lebih besar dari stroke (oversquare): nafas di RPM tinggi.":"Stroke lebih panjang dari bore (undersquare): torsi bawah lebih galak.",sum:fx(s)+" cc"}}},
+{id:"roller",name:"Kirian CVT",d:"Roller, per CVT, per sentri, dan puli jadi satu",f:[["bb","Berat badan","kg",70],["bonceng","Boncengan/barang","kg",0],["std","Roller standar","gram",10],["baru","Roller yang dipakai","gram",10],["gaya","Tujuan setelan","sel",["Jengat","Harian","Top speed"]],["per","Per CVT (puli belakang)","sel",["Standar","Soft (lebih lunak)","Hard (lebih keras)","Racing (paling keras)"]],["sentri","Per sentri (kopling)","sel",["Standar","Naik 1000 rpm","Naik 1500 rpm","Naik 2000 rpm"]],["puli","Setting puli depan","sel",["Standar","Racing: rasio awal lebih ringan","Racing: rasio akhir lebih tinggi"]]],
+ calc(v){
+  const pe={Standar:0,Soft:-1,Hard:1,Racing:2}[v.per.split(" ")[0]],
+   add=[0,1000,1500,2000][["Standar","Naik 1000 rpm","Naik 1500 rpm","Naik 2000 rpm"].indexOf(v.sentri)],
+   se=add/1000*.6,
+   ue=[0,.8,-.8][["Standar","Racing: rasio awal lebih ringan","Racing: rasio akhir lebih tinggi"].indexOf(v.puli)],
+   tgt={Jengat:2,Harian:.5,"Top speed":-1.5}[v.gaya],
+   score=(v.std-v.baru)+pe+se+ue,
+   tot=v.bb+v.bonceng,
+   adj=Math.max(-1.5,Math.min(1,-(tot-65)/10*.3)),
+   ideal=Math.max(5,Math.round((v.std+pe+se+ue-tgt+adj)*2)/2),
+   gap=score-tgt,
+   kar=score>=4.5?"BRUTAL":score>=2?"JENGAT":score>=-.5?"SEIMBANG":score>=-2?"IRIT":"TOP SPEED",
+   rpm=Math.round(score*200/50)*50,
+   ts=Math.max(-8,Math.min(8,-score*1.2)),
+   bb=Math.max(-8,Math.min(12,score*1.5)),
+   sg=x=>(x>0?"+":"")+fx(x);
+  let note=null;
+  if(pe>=1&&v.baru<=v.std-2)note="Per keras + roller ringan: RPM kebablasan, top speed anjlok, boros, belt cepat aus.";
+  else if(pe<0&&v.baru<=v.std-1.5)note="Per soft + roller ringan: belt rawan slip dan tenaga bocor. Naikkan roller atau pakai per standar.";
+  else if(Math.abs(gap)>1.5)note="Setelan lu "+(gap>0?"terlalu jengat":"terlalu berat")+" buat tujuan "+v.gaya.toLowerCase()+". Coba roller "+fx(ideal)+" g.";
+  return{big:kar,rows:[["Roller ideal tujuan lu",fx(ideal)+" g"],["Selisih dgn roller lu",sg(ideal-v.baru)+" g"],["RPM mulai jalan (kopling)",fx(3000+add,0)+" rpm"],["RPM tarikan vs standar",sg(rpm)+" rpm"],["Top speed vs standar",sg(ts)+"%"],["BBM vs standar",(bb>=0?"boros ":"irit ")+fx(Math.abs(bb))+"%"]],note,tip:"Estimasi kasar dari pola umum kirian, bukan hasil dyno. Ganti satu komponen tiap tes biar ketahuan efeknya, dan geser roller 0,5 gram sampai pas.",sum:kar+", roller "+fx(v.baru)+" g, "+v.per.split(" ")[0]+"/"+v.sentri}}},
+{id:"gir",name:"Gear Ratio",d:"Rasio final gir depan dan belakang",f:[["d0","Gir depan standar","T",14],["b0","Gir belakang standar","T",36],["d1","Gir depan baru","T",14],["b1","Gir belakang baru","T",40]],
+ calc(v){const r0=v.b0/v.d0,r1=v.b1/v.d1,p=(r1/r0-1)*100;
+  return{big:fx(r1,2),rows:[["Rasio standar",fx(r0,2)],["Perubahan",(p>0?"+":"")+fx(p)+"%"],["Efek",p>0?"Lebih jengat, top speed turun":p<0?"Top speed naik, tarikan awal berat":"Sama dengan standar"]],tip:"Rasio lebih besar = akselerasi lebih enak. Rantai juga perlu disesuaikan panjangnya.",sum:fx(r0,2)+" ke "+fx(r1,2)}}},
+{id:"speed",name:"Top Speed",d:"Kecepatan dari RPM, rasio, dan ban",f:[["rpm","RPM","rpm",9000],["rasio","Rasio total (primer x gigi x final)","",8.5],["w","Lebar ban","mm",90],["a","Aspek ban","%",80],["ring","Ring velg","inch",14]],
+ calc(v){const dia=v.ring*25.4+2*v.w*v.a/100,k=Math.PI*dia/1000,s=v.rpm*k*60/(v.rasio*1000);
+  return{big:fx(s,0),unit:"km/jam",rows:[["Diameter ban",fx(dia,0)+" mm"],["Keliling ban",fx(k,3)+" m"],["Putaran ban",fx(v.rpm/v.rasio,0)+" rpm"]],tip:"Hasil teoritis tanpa slip dan hambatan angin. Speedometer asli biasanya lebih tinggi.",sum:fx(s,0)+" km/jam"}}},
+{id:"bbm",name:"Konsumsi BBM",d:"Berapa km per liter motor lu",f:[["km","Jarak tempuh","km",120],["l","Bensin yang diisi","liter",2.5],["h","Harga per liter","Rp",12500]],
+ calc(v){const kl=v.km/v.l;return{big:"1 : "+fx(kl),rows:[["Per liter",fx(kl)+" km"],["Biaya per km",rp(v.h/kl)],["Biaya per 100 km",rp(v.h/kl*100)]],note:kl<35?"Boros. Cek filter udara, busi, dan tekanan ban.":null,tip:"Isi sampai penuh dua kali di SPBU yang sama biar hasilnya akurat.",sum:"1 : "+fx(kl)}}},
+{id:"bore",name:"Bore Up",d:"Ukuran piston buat target CC",motor:1,wide:1,f:[...BS,["target","Target kapasitas","cc",150]],
+ calc(v){const ideal=Math.sqrt(4*v.target*1000/(Math.PI*v.stroke)),pis=Math.ceil(ideal*4)/4,cc=vs(pis,v.stroke),cr=(cc+v.head)/v.head,os=pis-v.bore;
+  return{big:fx(pis,2)+" mm",rows:[["Bore ideal",fx(ideal,2)+" mm"],["Naik dari standar","+"+fx(os,2)+" mm"],["CC jadi",fx(cc)+" cc"],["Kompresi (head sama)",fx(cr)+" : 1"],["Bensin",bensin(cr)],["Estimasi biaya",rp(750000)+" sampai "+rp(2200000)]],note:os>4?"Naik lebih dari 4 mm biasanya butuh liner atau blok khusus.":null,tip:"Biaya kasar: piston kit, boring, dan paking set. Harga tiap merk dan bengkel beda, tanya dulu.",sum:fx(cc)+" cc, piston "+fx(pis,2)}}}
+];
+let view="home",cur=null,last=null;
+const A=document.getElementById("app");
+const H=()=>{try{return JSON.parse(localStorage.getItem("mk_h")||"[]")}catch(e){return[]}};
+const saveH=l=>{try{localStorage.setItem("mk_h",JSON.stringify(l.slice(0,30)))}catch(e){}};
+const hdr=()=>`<div class="stripe"></div><div class="brand"><b>MONTIRKU</b><span>7 kalkulator bengkel</span></div>`;
+function home(){cur=null;last=null;
+ view="home";A.innerHTML=hdr()+`<div id="stage"><div id="hint">Putar motor, tap bagian yang mau dihitung</div></div><div id="pick"></div><h1>Hitung dulu,<br><em>baru bongkar.</em></h1><p class="lead">Kompresi, kirian, gir, sampai bore up. Semua rumus anak motor di satu tempat.</p><div class="grid">`+
+ C.map((c,i)=>`<button class="tile${c.wide?" wide":""}" data-i="${i}"><span class="n">${i+1}</span><div><h3>${c.name}</h3><p>${c.d}</p></div></button>`).join("")+`</div>`;
+ A.querySelectorAll(".tile").forEach(b=>b.onclick=()=>openCalc(+b.dataset.i));
+ mark();mount3d()}
+function openCalc(i){cur=C[i];last=null;view="calc";
+ const c=cur;
+ let h=hdr()+`<button class="back" id="bk">Kembali</button><h2 class="ct">${c.name}</h2><p class="cd">${c.d}</p>`;
+ if(c.motor)h+=`<div class="f"><label>Pilih motor standar</label><select class="solo" id="mt"><option value="">Isi manual</option>${Object.keys(M).map(k=>`<option>${k}</option>`).join("")}</select></div>`;
+ h+=`<div class="r2">`;
+ c.f.forEach(([k,l,u,d])=>{
+  if(u==="sel")h+=`<div class="f" style="grid-column:span 2"><label>${l}</label><select class="solo" id="f_${k}">${d.map(o=>`<option>${o}</option>`).join("")}</select></div>`;
+  else h+=`<div class="f" style="grid-column:${l.length>26?"span 2":"auto"}"><label for="f_${k}">${l}</label><div class="in"><input id="f_${k}" type="number" inputmode="decimal" step="any" value="${d}"><i>${u}</i></div></div>`});
+ h+=`</div><button class="btn" id="go">HITUNG</button><div id="out"></div>`;
+ A.innerHTML=h;window.scrollTo(0,0);
+ document.getElementById("bk").onclick=()=>{view="home";home()};
+ const mt=document.getElementById("mt");
+ if(mt)mt.onchange=()=>{const m=M[mt.value];if(!m)return;const hd=vs(m[0],m[1])/(m[2]-1);
+  ["bore","stroke"].forEach((k,j)=>{const e=document.getElementById("f_"+k);if(e)e.value=m[j]});
+  document.getElementById("f_head").value=hd.toFixed(1)};
+ document.getElementById("go").onclick=run;mark()}
+function run(){const v={};
+ for(const f of cur.f){const e=document.getElementById("f_"+f[0]);v[f[0]]=f[2]==="sel"?e.value:parseFloat(e.value)}
+ const bad=cur.f.some(f=>f[2]!=="sel"&&!isFinite(v[f[0]]));
+ const o=document.getElementById("out");
+ if(bad||(v.bore<=0)||(v.stroke<=0)||(v.l<=0)||(v.head<=0)||(v.rasio<=0)){o.innerHTML=`<div class="res"><b>Ada kolom yang kosong atau nol.</b><p class="tip">Isi semua angka dengan nilai lebih dari nol, lalu tekan Hitung lagi.</p></div>`;return}
+ const r=cur.calc(v);
+ o.innerHTML=`<div class="res"><div class="big">${r.big}${r.unit?`<small>${r.unit}</small>`:""}</div>${r.rows.map(x=>`<div class="row"><span>${x[0]}</span><span>${x[1]}</span></div>`).join("")}${r.note?`<div class="note">${r.note}</div>`:""}${r.tip?`<p class="tip">${r.tip}</p>`:""}</div>`;
+ o.scrollIntoView({behavior:"smooth",block:"nearest"});
+ const l=H();l.unshift({n:cur.name,s:r.sum,t:new Date().toLocaleString("id-ID",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})});saveH(l)}
+function hist(){view="hist";const l=H();
+ A.innerHTML=hdr()+`<h2 class="ct">Riwayat</h2><p class="cd">Hitungan terakhir lu tersimpan di perangkat ini.</p>`+
+ (l.length?l.map(x=>`<div class="h"><b>${x.n}</b><div>${x.s}</div><span>${x.t}</span></div>`).join("")+`<button class="ghost" id="cl">Hapus semua</button>`:`<p class="empty">Belum ada hitungan. Buka satu kalkulator dan tekan Hitung, hasilnya otomatis masuk sini.</p>`);
+ const c=document.getElementById("cl");if(c)c.onclick=()=>{saveH([]);hist()};
+ window.scrollTo(0,0);mark()}
+function mark(){document.getElementById("nh").className=view==="hist"?"":"on";document.getElementById("nr").className=view==="hist"?"on":""}
+const PARTS={mesin:{n:"Mesin",to:["kompresi","cc","bore"]},cvt:{n:"Box CVT",to:["roller"]},roda:{n:"Roda dan gir",to:["speed","gir"]},tangki:{n:"Tangki bensin",to:["bbm"]}};
+const ANCH={mesin:[.55,1.12,.25],cvt:[-.75,.95,.55],roda:[-1.4,.55,.3],tangki:[.65,.95,.3]};
+const cid=id=>C.findIndex(c=>c.id===id);
+let T=null;
+function build3d(){
+ if(!window.THREE)return null;
+ try{
+  const R=new THREE.WebGLRenderer({antialias:true,alpha:true});
+  R.setPixelRatio(Math.min(devicePixelRatio||1,2));
+  const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,1.3,.1,50);
+  cam.position.set(3.2,2.1,5.3);cam.lookAt(0,.75,0);
+  S.add(new THREE.AmbientLight(0xffffff,.6));
+  const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(4,6,5);S.add(dl);
+  const pl=new THREE.PointLight(0xff5a1f,.7,14);pl.position.set(-4,2,-3);S.add(pl);
+  const pivot=new THREE.Group(),motor=new THREE.Group();motor.position.x=-.2;pivot.add(motor);S.add(pivot);pivot.rotation.y=.5;
+  const PM={mesin:[],cvt:[],roda:[],tangki:[]},pick=[];
+  const mt=(c,o)=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.55,metalness:.3},o||{}));
+  const cyl=(r,h,s)=>new THREE.CylinderGeometry(r,r,h,s||28).rotateX(Math.PI/2);
+  const add=(g,m,p,r,part)=>{const x=new THREE.Mesh(g,m);x.position.set(p[0],p[1],p[2]);if(r)x.rotation.set(r[0]||0,r[1]||0,r[2]||0);motor.add(x);if(part){x.userData.part=part;pick.push(x);if(!PM[part].includes(m))PM[part].push(m)}return x};
+  const body=mt(0x4a4743,{metalness:.2}),dark=mt(0x15130f,{roughness:.9}),chrome=mt(0xcfcac0,{metalness:.8,roughness:.3});
+  const org=()=>mt(0xff5a1f,{emissive:0xff5a1f,emissiveIntensity:0});
+  const mC=mt(0x7d838c,{metalness:.7,roughness:.35,emissive:0xff5a1f,emissiveIntensity:0}),mV=org(),mT=org(),mW=mt(0x15130f,{roughness:.9,emissive:0xff5a1f,emissiveIntensity:0}),mH=org();
+  [-1.4,1.8].forEach(x=>{add(new THREE.TorusGeometry(.42,.13,14,36),mW,[x,.55,0],0,"roda");add(cyl(.3,.16),chrome,[x,.55,0],0,"roda");add(cyl(.1,.26,16),mH,[x,.55,0],0,"roda")});
+  add(new THREE.BoxGeometry(1.3,.1,.6),body,[.65,.5,0]);
+  add(new THREE.BoxGeometry(1.8,.42,.5),body,[-.65,1.05,-.1]);
+  add(new THREE.BoxGeometry(1.5,.16,.55),dark,[-.55,1.41,-.1]);
+  add(new THREE.BoxGeometry(.5,.28,.45),body,[-1.55,1.3,-.1],[0,0,.3]);
+  add(new THREE.BoxGeometry(.1,.95,.58),body,[1.3,1,0],[0,0,.25]);
+  add(new THREE.BoxGeometry(.22,.22,.3),mt(0xfff2c9,{emissive:0xffe08a,emissiveIntensity:.5}),[1.55,1.5,0]);
+  add(cyl(.035,.9,12),dark,[1.35,1.62,0]);
+  [.14,-.14].forEach(z=>add(new THREE.CylinderGeometry(.04,.04,1.08,12),chrome,[1.6,1.05,z],[0,0,.38]));
+  add(new THREE.BoxGeometry(.7,.05,.34),body,[1.85,1.2,0]);
+  add(new THREE.CylinderGeometry(.09,.09,1.2,16),chrome,[-1.1,.33,.6],[0,0,Math.PI/2]);
+  add(new THREE.BoxGeometry(.7,.22,.5),mT,[.65,.67,0],0,"tangki");
+  add(cyl(.3,.4),mC,[-.1,.7,.1],0,"mesin");
+  const ang=-1.4,dx=Math.sin(1.4),dy=Math.cos(1.4);
+  add(new THREE.CylinderGeometry(.2,.2,.5,24),mC,[-.1+dx*.4,.7+dy*.4,.1],[0,0,ang],"mesin");
+  for(let i=0;i<4;i++){const d=.25+i*.12;add(new THREE.CylinderGeometry(.26,.26,.03,24),mC,[-.1+dx*d,.7+dy*d,.1],[0,0,ang],"mesin")}
+  add(new THREE.BoxGeometry(.3,.38,.38),mC,[-.1+dx*.8,.7+dy*.8,.1],[0,0,ang],"mesin");
+  add(new THREE.BoxGeometry(1.3,.5,.18),mV,[-.75,.62,.42],[0,0,.04],"cvt");
+  add(cyl(.3,.18,32),mV,[-.1,.66,.42],0,"cvt");add(cyl(.3,.18,32),mV,[-1.4,.58,.42],0,"cvt");
+  const rg=new THREE.Mesh(new THREE.RingGeometry(2.55,2.62,64).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0xff5a1f}));rg.position.set(.2,.005,0);pivot.add(rg);
+  const sh=new THREE.Mesh(new THREE.CircleGeometry(2.55,48).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.28}));sh.position.set(.2,.003,0);pivot.add(sh);
+  const t={R,S,cam,pivot,motor,PM,pick,el:R.domElement,run:false,idle:0,hs:{},rc:new THREE.Raycaster()};
+  const el=t.el;let dn=null;
+  el.onpointerdown=e=>{dn={x:e.clientX,y:e.clientY,r:pivot.rotation.y,m:0};t.idle=performance.now()+4000;try{el.setPointerCapture(e.pointerId)}catch(_){}};
+  el.onpointermove=e=>{if(!dn)return;const d=e.clientX-dn.x;dn.m=Math.max(dn.m,Math.abs(d),Math.abs(e.clientY-dn.y));pivot.rotation.y=dn.r+d*.012;t.idle=performance.now()+4000};
+  el.onpointerup=e=>{if(dn&&dn.m<6)tap(e);dn=null};el.onpointercancel=()=>{dn=null};
+  return t}catch(e){return null}}
+function hl(p){if(!T)return;for(const k in T.PM)T.PM[k].forEach(m=>{m.emissiveIntensity=k===p?.75:0})}
+function tap(e){const r=T.el.getBoundingClientRect();T.rc.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1),T.cam);
+ const h=T.rc.intersectObjects(T.pick,false);if(h.length)choose(h[0].object.userData.part);else{hl(null);const p=document.getElementById("pick");if(p)p.innerHTML=""}}
+function choose(k){const P=PARTS[k];hl(k);
+ if(P.to.length===1){openCalc(cid(P.to[0]));return}
+ const p=document.getElementById("pick");
+ p.innerHTML=`<div class="pk"><span>${P.n}: pilih kalkulator</span>${P.to.map(id=>`<button class="chip" data-i="${cid(id)}">${C[cid(id)].name}</button>`).join("")}</div>`;
+ p.querySelectorAll(".chip").forEach(b=>b.onclick=()=>openCalc(+b.dataset.i))}
+function size(){const st=document.getElementById("stage");if(!st||!T)return;const w=st.clientWidth,h=st.clientHeight;T.R.setSize(w,h,false);T.cam.aspect=w/h;T.cam.updateProjectionMatrix()}
+function loop(now){
+ if(!T||!document.body.contains(T.el)){if(T)T.run=false;return}
+ requestAnimationFrame(loop);
+ if(!reduce&&now>T.idle)T.pivot.rotation.y+=.004;
+ T.R.render(T.S,T.cam);
+ const st=document.getElementById("stage"),w=st.clientWidth,h=st.clientHeight;T.pivot.updateMatrixWorld(true);
+ for(const k in T.hs){const a=ANCH[k],v=new THREE.Vector3(a[0],a[1],a[2]).applyMatrix4(T.motor.matrixWorld).project(T.cam);T.hs[k].style.left=(v.x*.5+.5)*w+"px";T.hs[k].style.top=(-v.y*.5+.5)*h+"px"}}
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function mount3d(){
+ const st=document.getElementById("stage");if(!st)return;
+ if(!T)T=build3d();
+ if(!T){st.style.display="none";return}
+ st.prepend(T.el);hl(null);T.hs={};
+ for(const k in PARTS){const b=document.createElement("button");b.className="hs";b.textContent=PARTS[k].n;b.onclick=()=>choose(k);st.appendChild(b);T.hs[k]=b}
+ size();if(!T.run){T.run=true;requestAnimationFrame(loop)}}
+addEventListener("resize",size);
+document.getElementById("nh").onclick=()=>{view="home";home()};
+document.getElementById("nr").onclick=hist;
+home();
+</script>
+</body>
+</html>
